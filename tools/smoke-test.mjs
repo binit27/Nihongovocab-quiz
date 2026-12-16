@@ -76,12 +76,41 @@ Object.defineProperty(window, "Audio", {
     pause() {}
   },
 });
+let oscillatorStarts = 0;
+Object.defineProperty(window, "AudioContext", {
+  configurable: true,
+  value: class {
+    constructor() {
+      this.currentTime = 0;
+      this.state = "running";
+      this.destination = {};
+    }
+    resume() {}
+    createOscillator() {
+      return {
+        type: "",
+        frequency: { setValueAtTime() {}, exponentialRampToValueAtTime() {} },
+        connect() {},
+        start() {
+          oscillatorStarts += 1;
+        },
+        stop() {},
+      };
+    }
+    createGain() {
+      return {
+        gain: { setValueAtTime() {}, exponentialRampToValueAtTime() {} },
+        connect() {},
+      };
+    }
+  },
+});
 // Old v2 saves stored romaji: false by default; the v3 migration turns it on once.
 window.localStorage.setItem(
   "minna-vocab:v2",
   JSON.stringify({
     lessons: {},
-    settings: { romaji: false, theme: "auto", sound: false },
+    settings: { romaji: false, theme: "auto" },
     lastLesson: 1,
     weak: {},
     mixed: { best: 0, runs: 0 },
@@ -175,6 +204,14 @@ function $$count(selector) {
 console.log("\nrendering");
 ok($$count("#lesson-rail .chip") === 25, "rail renders 25 lesson chips",
   `found ${$$count("#lesson-rail .chip")}`);
+ok(Object.keys(VOCAB.lessons).length === 50, "vocab defines 50 lessons");
+const emptyLessons = [];
+for (let n = 1; n <= 50; n += 1) if (!VOCAB.lessons[n]?.entries?.length) emptyLessons.push(n);
+ok(emptyLessons.length === 0, "all 50 lessons have entries", `empty lessons: ${emptyLessons.join(", ")}`);
+ok($("#rail-range").textContent.trim() === "1–25", "N5 range label starts at 1–25");
+ok($("#mixed-start").textContent.includes("Mixed practice"), "mixed practice mode is labelled clearly");
+const weakModeTab = $("#weak-start");
+ok(weakModeTab.disabled === true, "weak mode starts disabled when there are no weak words");
 ok($("#prompt").textContent.trim().length > 0, "first prompt is populated");
 ok(Boolean(currentEntry().entry), "first prompt is a vocab entry");
 ok(Boolean(VOCAB) && Object.keys(window.MINNA_AUDIO || {}).length > 800, "pronunciation audio map is loaded");
@@ -212,20 +249,21 @@ ok(!doc.documentElement.hasAttribute("data-theme"), "auto mode removes html[data
 console.log("\nsound toggle");
 const soundToggle = $("#sound-toggle");
 ok(Boolean(soundToggle), "#sound-toggle exists");
-ok(soundToggle.hidden === false, "auto pronunciation is shown when a Japanese voice exists");
-ok(soundToggle.getAttribute("aria-pressed") === "false", "sound starts off");
-click(soundToggle);
-ok(soundToggle.getAttribute("aria-pressed") === "true", "sound toggles on");
-ok(soundToggle.classList.contains("is-on"), "sound button gains .is-on");
+ok(soundToggle.hidden === false, "sound toggle is available");
+ok(soundToggle.getAttribute("aria-pressed") === "true", "sound starts on");
+ok(soundToggle.classList.contains("is-on"), "sound button starts active");
 click(soundToggle);
 ok(soundToggle.getAttribute("aria-pressed") === "false", "sound toggles off");
 ok(!soundToggle.classList.contains("is-on"), "sound button loses .is-on");
+click(soundToggle);
+ok(soundToggle.getAttribute("aria-pressed") === "true", "sound toggles back on");
+ok(soundToggle.classList.contains("is-on"), "sound button regains .is-on");
 fakeVoices.length = 0;
 for (const listener of voiceListeners) listener();
-ok(soundToggle.hidden === false, "auto pronunciation stays available via bundled audio without a voice");
+ok(soundToggle.hidden === false, "sound toggle stays available via bundled audio without a voice");
 fakeVoices.push({ name: "Test Japanese", lang: "ja-JP" });
 for (const listener of voiceListeners) listener();
-ok(soundToggle.hidden === false, "auto pronunciation returns when a Japanese voice appears");
+ok(soundToggle.hidden === false, "sound toggle returns when a Japanese voice appears");
 
 console.log("\ncorrect answer advances");
 const progressBar = $(".progress");
@@ -233,7 +271,9 @@ ok(Boolean(progressBar), ".progress progressbar exists");
 ok(progressBar.getAttribute("aria-valuemin") === "0" && progressBar.getAttribute("aria-valuemax") === "100",
   "progressbar aria range is 0..100");
 const first = currentEntry().prompt;
+const oscBefore = oscillatorStarts;
 await answerCorrectly();
+ok(oscillatorStarts > oscBefore, "correct answer plays a win chime");
 ok(Number(progressBar.getAttribute("aria-valuenow")) > 0, "progressbar aria-valuenow updates after a correct answer",
   `aria-valuenow was ${JSON.stringify(progressBar.getAttribute("aria-valuenow"))}`);
 pressEnter();
@@ -247,7 +287,7 @@ const weakButton = $("#weak-start");
 const weakCount = $("#weak-count");
 ok(Boolean(weakButton), "#weak-start exists");
 ok(Boolean(weakCount), "#weak-count exists");
-ok(weakButton.hidden === true, "weak review button starts hidden");
+ok(weakButton.disabled === true, "weak mode starts disabled");
 const wrongTarget = currentEntry();
 type("zzzz");
 const feedback = $("#feedback").textContent;
@@ -268,7 +308,8 @@ ok(playedAudio.length > 0 && /^audio\/[0-9a-f]+\.mp3$/.test(playedAudio.at(-1)),
   "speak button falls back to bundled audio when no Japanese voice exists",
   `played was ${JSON.stringify(playedAudio.at(-1))}`);
 fakeVoices.push({ name: "Test Japanese", lang: "ja-JP" });
-ok(weakButton.hidden === false, "weak review button becomes visible after a wrong answer");
+ok(weakButton.disabled === false, "weak mode becomes enabled after a wrong answer");
+ok(weakModeTab.classList.contains("is-empty") === false, "weak mode leaves its empty state");
 ok(weakCount.textContent.trim() === "1", "#weak-count updates to 1",
   `weak count was ${JSON.stringify(weakCount.textContent)}`);
 $("#answer").value = "";
@@ -286,7 +327,8 @@ const weakPrompt = currentEntry().prompt;
 ok(weakPrompt === wrongTarget.prompt, "weak session serves the missed word",
   `prompt was ${JSON.stringify(weakPrompt)}`);
 await answerCorrectly();
-ok(weakButton.hidden === true, "weak review button hides once the word is cleared");
+ok(weakButton.disabled === true, "weak mode disables once the word is cleared");
+ok(weakButton.classList.contains("is-empty"), "weak mode returns to its empty state");
 ok(weakCount.textContent.trim() === "0", "#weak-count returns to 0",
   `weak count was ${JSON.stringify(weakCount.textContent)}`);
 pressEnter();
@@ -308,20 +350,22 @@ ok(skipFeedback.includes(toRomaji(skipTarget.entry.kana[0])), "Esc skip reveals 
   `feedback was ${JSON.stringify(skipFeedback)}`);
 ok($("#live-status").textContent.includes("Skipped"), "skip announces itself",
   `live status was ${JSON.stringify($("#live-status").textContent)}`);
-ok(weakButton.hidden === false, "skipping marks the word as weak");
+ok(weakButton.disabled === false, "skipping marks the word as weak");
 ok(weakCount.textContent.trim() === "1", "#weak-count updates after a skip",
   `weak count was ${JSON.stringify(weakCount.textContent)}`);
 pressEnter();
 ok($("#feedback").textContent.trim() === "", "Enter clears the skipped review");
 
-console.log("\nmixed review");
+console.log("\nmixed practice");
 const mixedButton = $("#mixed-start");
 ok(Boolean(mixedButton), "#mixed-start exists");
 click(mixedButton);
-ok($("#lesson-badge").textContent.trim() === "Mixed review", "mixed session shows Mixed review badge",
+ok($("#lesson-badge").textContent.trim() === "Mixed practice", "mixed session shows Mixed practice badge",
   `badge was ${JSON.stringify($("#lesson-badge").textContent)}`);
+ok(mixedButton.classList.contains("is-active") && mixedButton.getAttribute("aria-pressed") === "true",
+  "mixed practice card becomes active");
 ok($$count(".chip.is-active") === 0, "mixed session has no active lesson chip");
-ok($("#results").hidden === true, "results stay hidden when mixed review starts");
+ok($("#results").hidden === true, "results stay hidden when mixed practice starts");
 
 console.log("\nkatakana words accept their hiragana reading (lesson 25)");
 clickChip(25);
@@ -338,5 +382,30 @@ ok($("#results").hidden === false, "finishing the lesson shows the results card"
 ok($("#results").textContent.includes("100%"), "results report perfect accuracy",
   `results were ${JSON.stringify($("#results").textContent.slice(0, 160))}`);
 ok(Number(progressBar.getAttribute("aria-valuenow")) === 100, "progressbar reaches 100 at the results");
+
+console.log("\nN4 level selector");
+const n4Button = $("#level-n4");
+ok(Boolean(n4Button), "#level-n4 exists");
+click(n4Button);
+ok($$count("#lesson-rail .chip") === 25, "N4 shows 25 lesson chips",
+  `found ${$$count("#lesson-rail .chip")}`);
+ok(Boolean(doc.querySelector('.chip[data-lesson="26"]')) && Boolean(doc.querySelector('.chip[data-lesson="50"]')),
+  "N4 chip range covers lessons 26-50");
+ok($("#rail-range").textContent.trim() === "26–50", "N4 range label updates",
+  `range was ${JSON.stringify($("#rail-range").textContent)}`);
+ok(n4Button.classList.contains("is-active") && n4Button.getAttribute("aria-pressed") === "true",
+  "N4 level button becomes active");
+ok($("#level-n5").getAttribute("aria-pressed") === "false", "N5 level button deactivates");
+ok(activeLesson() === 26, "switching to N4 starts lesson 26");
+const n4Target = currentEntry();
+ok(Boolean(n4Target.entry) && n4Target.lesson === 26, "N4 prompt maps to a lesson 26 entry",
+  `lesson was ${n4Target.lesson}, prompt ${JSON.stringify(n4Target.prompt)}`);
+ok($("#lesson-badge").textContent.includes("26"), "badge shows lesson 26");
+await answerCorrectly();
+ok($("#feedback").textContent.includes("Correct"), "N4 answer is accepted");
+
+click($("#level-n5"));
+ok(activeLesson() === 25, "switching back to N5 returns to its last lesson");
+ok($("#rail-range").textContent.trim() === "1–25", "N5 range label restores");
 
 console.log(`\n${checks} checks passed\n`);

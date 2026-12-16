@@ -4,8 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="color-scheme" content="light dark" />
-  <title>Minna no Nihongo I — Vocab Drill</title>
-  <meta name="description" content="Type the Japanese reading for each English word, lesson by lesson, from Minna no Nihongo I." />
+  <title>Minna no Nihongo I &amp; II — Vocab Drill</title>
+  <meta name="description" content="Type the Japanese reading for each English word, lesson by lesson, from Minna no Nihongo I and II (lessons 1-50)." />
   <meta name="theme-color" content="#f3eee3" media="(prefers-color-scheme: light)" />
   <meta name="theme-color" content="#12100d" media="(prefers-color-scheme: dark)" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -42,7 +42,7 @@
           <button id="romaji-toggle" class="ghost tool" type="button" aria-pressed="true" aria-describedby="romaji-note" title="Show romaji hints">romaji</button>
           <span class="tool-note" id="romaji-note">show romaji reading</span>
         </div>
-        <button id="sound-toggle" class="ghost tool tool--icon" type="button" aria-pressed="false" aria-label="Auto pronunciation" title="Auto pronunciation" hidden>
+        <button id="sound-toggle" class="ghost tool tool--icon is-on" type="button" aria-pressed="true" aria-label="Sound: effects and pronunciation" title="Sound: effects and pronunciation">
           <span class="tool-icon icon-off" aria-hidden="true">
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.6v4.8h3.1L12 18.2V5.8L7.1 9.6H4Z"/><path d="M16.2 9.6l4.3 4.8M20.5 9.6l-4.3 4.8"/></svg>
           </span>
@@ -66,25 +66,35 @@
 
     <div class="layout">
       <nav class="rail" aria-label="Lessons">
+        <div class="level-switch" role="group" aria-label="JLPT level">
+          <button id="level-n5" class="level-btn is-active" type="button" data-level="N5" aria-pressed="true">
+            <span class="level-name">N5</span>
+            <span class="level-sub">Lessons 1–25</span>
+          </button>
+          <button id="level-n4" class="level-btn" type="button" data-level="N4" aria-pressed="false">
+            <span class="level-name">N4</span>
+            <span class="level-sub">Lessons 26–50</span>
+          </button>
+        </div>
         <div class="rail-head">
           <p class="rail-title">Lessons</p>
-          <span class="rail-range" aria-hidden="true">1–25</span>
+          <span class="rail-range" id="rail-range" aria-hidden="true">1–25</span>
         </div>
         <div class="rail-chips" id="lesson-rail"></div>
-        <div class="rail-modes" role="group" aria-label="Review modes">
-          <button id="mixed-start" class="mode-card mode-card--mixed" type="button">
+        <div class="rail-modes" role="group" aria-label="Practice modes">
+          <button id="mixed-start" class="mode-card mode-card--mixed" type="button" aria-pressed="false">
             <span class="mode-glyph" aria-hidden="true">
               <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 7h2.8c2.3 0 4 1.1 5.2 3l1 1.8c1.2 2 2.9 3.2 5.2 3.2h2.8"/><path d="M3.5 17h2.8c2.3 0 4-1.1 5.2-3l1-1.8c1.2-2 2.9-3.2 5.2-3.2h2.8"/><path d="M17.8 4.5 20.5 7l-2.7 2.5M17.8 12.5 20.5 15l-2.7 2.5"/></svg>
             </span>
             <span class="mode-copy">
-              <span class="mode-title">Mixed review</span>
+              <span class="mode-title">Mixed practice</span>
               <span class="mode-sub">20 random words</span>
             </span>
             <span class="mode-arrow" aria-hidden="true">
               <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13"/><path d="M13 6.7l5.3 5.3-5.3 5.3"/></svg>
             </span>
           </button>
-          <button id="weak-start" class="mode-card mode-card--weak" type="button" hidden>
+          <button id="weak-start" class="mode-card mode-card--weak is-empty" type="button" aria-pressed="false" disabled>
             <span class="mode-glyph" aria-hidden="true">
               <svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor"><path d="M11.2 2.6c.6 4.3 2.3 6 6.6 6.6-4.3.6-6 2.3-6.6 6.6-.6-4.3-2.3-6-6.6-6.6 4.3-.6 6-2.3 6.6-6.6Z"/><path d="M18.1 15.1c.3 1.9 1 2.6 2.9 2.9-1.9.3-2.6 1-2.9 2.9-.3-1.9-1-2.6-2.9-2.9 1.9-.3 2.6-1 2.9-2.9Z"/></svg>
             </span>
@@ -100,6 +110,7 @@
       </nav>
 
       <main class="stage">
+
         <section class="card quiz" id="quiz-card" aria-label="Quiz">
           <div class="card-head">
             <span class="eyebrow">English <span class="eyebrow-arrow" aria-hidden="true">→</span> <span class="jp">にほんご</span></span>
@@ -150,6 +161,7 @@
   <script src="vendor/wanakana.min.js"></script>
   <script src="data/vocab.js"></script>
   <script src="data/audio-map.js"></script>
+  <script src="effects.js"></script>
   <script src="celebrate.js"></script>
   <script src="app.js"></script>
   <script>

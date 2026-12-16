@@ -26,5 +26,243 @@
     "jp": "～について",
     "kana": "～について",
     "en": "about / concerning"
+  },
+  {
+    "lesson": 26,
+    "reason": "suffix",
+    "jp": "～弁",
+    "kana": "～べん",
+    "en": "dialect"
+  },
+  {
+    "lesson": 26,
+    "reason": "suffix",
+    "jp": "～会社",
+    "kana": "～がいしゃ",
+    "en": "company"
+  },
+  {
+    "lesson": 26,
+    "reason": "suffix",
+    "jp": "～様",
+    "kana": "～さま",
+    "en": "honorific suffix (Mr./Ms.)"
+  },
+  {
+    "lesson": 27,
+    "reason": "suffix",
+    "jp": "～後",
+    "kana": "～ご",
+    "en": "after"
+  },
+  {
+    "lesson": 27,
+    "reason": "suffix",
+    "jp": "～しか",
+    "kana": "～しか",
+    "en": "only (with negative)"
+  },
+  {
+    "lesson": 31,
+    "reason": "suffix",
+    "jp": "～号",
+    "kana": "～ごう",
+    "en": "number (train, bus)"
+  },
+  {
+    "lesson": 31,
+    "reason": "suffix",
+    "jp": "～の方",
+    "kana": "～のほう",
+    "en": "direction"
+  },
+  {
+    "lesson": 34,
+    "reason": "suffix",
+    "jp": "～個",
+    "kana": "～こ",
+    "en": "counter for small round objects"
+  },
+  {
+    "lesson": 37,
+    "reason": "suffix",
+    "jp": "～中",
+    "kana": "～じゅう",
+    "en": "throughout (suffix)"
+  },
+  {
+    "lesson": 38,
+    "reason": "suffix",
+    "jp": "～製",
+    "kana": "～せい",
+    "en": "made in (suffix)"
+  },
+  {
+    "lesson": 38,
+    "reason": "suffix",
+    "jp": "～冊",
+    "kana": "～さつ",
+    "en": "counter for books"
+  },
+  {
+    "lesson": 38,
+    "reason": "suffix",
+    "jp": "～点",
+    "kana": "～てん",
+    "en": "point / mark"
+  },
+  {
+    "lesson": 39,
+    "reason": "suffix",
+    "jp": "～代",
+    "kana": "～だい",
+    "en": "fee / charge (suffix)"
+  },
+  {
+    "lesson": 39,
+    "reason": "suffix",
+    "jp": "～屋",
+    "kana": "～や",
+    "en": "shop (suffix)"
+  },
+  {
+    "lesson": 39,
+    "reason": "suffix",
+    "jp": "～号室",
+    "kana": "～ごうしつ",
+    "en": "room number"
+  },
+  {
+    "lesson": 40,
+    "reason": "suffix",
+    "jp": "〜便",
+    "kana": "～びん",
+    "en": "flight number (suffix)"
+  },
+  {
+    "lesson": 40,
+    "reason": "suffix",
+    "jp": "〜個",
+    "kana": "～こ",
+    "en": "counter for small round objects"
+  },
+  {
+    "lesson": 40,
+    "reason": "suffix",
+    "jp": "〜本",
+    "kana": "～ほん／ぼん／ぽん",
+    "en": "counter for long objects"
+  },
+  {
+    "lesson": 40,
+    "reason": "suffix",
+    "jp": "〜杯",
+    "kana": "～はい／ばい／ぱい",
+    "en": "counter for cups / glasses of liquid"
+  },
+  {
+    "lesson": 40,
+    "reason": "suffix",
+    "jp": "〜センチ",
+    "kana": "～センチ",
+    "en": "centimeter"
+  },
+  {
+    "lesson": 40,
+    "reason": "suffix",
+    "jp": "〜ミリ",
+    "kana": "～ミリ",
+    "en": "millimeter"
+  },
+  {
+    "lesson": 40,
+    "reason": "suffix",
+    "jp": "〜グラム",
+    "kana": "～グラム",
+    "en": "gram"
+  },
+  {
+    "lesson": 40,
+    "reason": "suffix",
+    "jp": "〜以上",
+    "kana": "～いじょう",
+    "en": "more than / not less than"
+  },
+  {
+    "lesson": 40,
+    "reason": "suffix",
+    "jp": "〜以下",
+    "kana": "～いか",
+    "en": "less than / not exceeding"
+  },
+  {
+    "lesson": 41,
+    "reason": "suffix",
+    "jp": "～ずつ",
+    "kana": "～ずつ",
+    "en": "each / at a time"
+  },
+  {
+    "lesson": 42,
+    "reason": "suffix",
+    "jp": "～によって",
+    "kana": "～に　よって",
+    "en": "by / depending on"
+  },
+  {
+    "lesson": 44,
+    "reason": "suffix",
+    "jp": "～倍",
+    "kana": "～ばい",
+    "en": "times (multiplier)"
+  },
+  {
+    "lesson": 44,
+    "reason": "suffix",
+    "jp": "～みたいにしてください",
+    "kana": "～みたいにしてください",
+    "en": "Please make it like ~"
+  },
+  {
+    "lesson": 46,
+    "reason": "suffix",
+    "jp": "～のところ",
+    "kana": "～のところ",
+    "en": "at ~'s place"
+  },
+  {
+    "lesson": 47,
+    "reason": "suffix",
+    "jp": "～によると",
+    "kana": "～によると",
+    "en": "according to"
+  },
+  {
+    "lesson": 48,
+    "reason": "suffix",
+    "jp": "～間",
+    "kana": "～かん",
+    "en": "period / duration (suffix)"
+  },
+  {
+    "lesson": 49,
+    "reason": "suffix",
+    "jp": "～様",
+    "kana": "～さま",
+    "en": "Mr./Ms. (honorific suffix)"
+  },
+  {
+    "lesson": 49,
+    "reason": "suffix",
+    "jp": "～といいます",
+    "kana": "～といいます",
+    "en": "is called"
+  },
+  {
+    "lesson": 49,
+    "reason": "suffix",
+    "jp": "～年～組",
+    "kana": "～ねん～くみ",
+    "en": "~th year, ~ class"
   }
 ]

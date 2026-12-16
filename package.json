@@ -1,6 +1,6 @@
 {
   "name": "nihongovocab-quiz",
-  "version": "3.0.0",
+  "version": "3.1.0",
   "private": true,
   "type": "module",
   "description": "Minna no Nihongo I vocabulary drill (lessons 1-25)",

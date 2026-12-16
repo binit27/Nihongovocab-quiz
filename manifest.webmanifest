@@ -1,7 +1,7 @@
 {
-  "name": "Minna no Nihongo I — Vocab Drill",
+  "name": "Minna no Nihongo I & II — Vocab Drill",
   "short_name": "ことば",
-  "description": "Type the Japanese reading for each English word, lesson by lesson, from Minna no Nihongo I.",
+  "description": "Type the Japanese reading for each English word, lesson by lesson, from Minna no Nihongo I and II (lessons 1-50).",
   "id": "./",
   "start_url": "./",
   "scope": "./",

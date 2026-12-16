@@ -1,4 +1,4 @@
-/* Minna no Nihongo I — vocabulary drill.
+/* Minna no Nihongo I & II — vocabulary drill.
    English prompt, typed romaji, checked against the kana reading. */
 (() => {
   "use strict";
@@ -13,6 +13,10 @@
   const audioMap =
     window.MINNA_AUDIO && typeof window.MINNA_AUDIO === "object" ? window.MINNA_AUDIO : null;
   const lessonNumbers = Object.keys(vocab.lessons).map(Number).sort((a, b) => a - b);
+  const LEVEL_LESSONS = {
+    N5: lessonNumbers.filter((n) => n <= 25),
+    N4: lessonNumbers.filter((n) => n > 25),
+  };
   const STORE_KEY = "minna-vocab:v2";
   const ADVANCE_DELAY = 520;
   const THEMES = ["auto", "light", "dark"];
@@ -20,6 +24,7 @@
   const $ = (id) => document.getElementById(id);
   const els = {
     rail: $("lesson-rail"),
+    railRange: $("rail-range"),
     prompt: $("prompt"),
     promptNote: $("prompt-note"),
     answer: $("answer"),
@@ -39,51 +44,116 @@
     mixedStart: $("mixed-start"),
     weakStart: $("weak-start"),
     weakCount: $("weak-count"),
+    levelButtons: Array.from(document.querySelectorAll(".level-btn")),
   };
 
   // ---------------------------------------------------------------- storage
-  const STORE_VERSION = 3;
+  const STORE_VERSION = 4;
   const defaults = {
     lessons: {},
-    settings: { romaji: true, theme: "auto", sound: false },
+    settings: { romaji: true, theme: "auto", sound: true },
     lastLesson: lessonNumbers[0],
+    lastByLevel: {
+      N5: LEVEL_LESSONS.N5[0] ?? 1,
+      N4: LEVEL_LESSONS.N4[0] ?? 26,
+    },
+    level: "N5",
     weak: {},
-    mixed: { best: 0, runs: 0 },
+    mixed: {
+      N5: { best: 0, runs: 0 },
+      N4: { best: 0, runs: 0 },
+    },
   };
   let store = readStore();
+
+  function normalizeBest(value) {
+    const best = Number(value && value.best);
+    const runs = Number(value && value.runs);
+    return {
+      best: Number.isFinite(best) && best > 0 ? Math.min(best, 1) : 0,
+      runs: Number.isFinite(runs) && runs > 0 ? runs : 0,
+    };
+  }
 
   function readStore() {
     try {
       const raw = JSON.parse(localStorage.getItem(STORE_KEY) || "{}");
       const parsed = raw && typeof raw === "object" && !Array.isArray(raw) ? raw : {};
       const settings = parsed.settings && typeof parsed.settings === "object" ? parsed.settings : {};
-      const mixed = parsed.mixed && typeof parsed.mixed === "object" ? parsed.mixed : {};
-      const lastLesson = Number(parsed.lastLesson);
-      const legacy = !(Number(parsed.version) >= STORE_VERSION);
+      const lastLessonRaw = Number(parsed.lastLesson);
+      const lastLesson = lessonNumbers.includes(lastLessonRaw) ? lastLessonRaw : defaults.lastLesson;
+      const parsedVersion = Number(parsed.version) || 0;
+      const legacyRomaji = parsedVersion < 3;
+
+      const rawLastByLevel =
+        parsed.lastByLevel && typeof parsed.lastByLevel === "object" ? parsed.lastByLevel : {};
+      const lastByLevel = {};
+      for (const [level, lessons] of Object.entries(LEVEL_LESSONS)) {
+        const candidate = Number(rawLastByLevel[level]);
+        lastByLevel[level] = lessons.includes(candidate) ? candidate : lessons[0] ?? defaults.lastByLevel[level];
+      }
+      for (const [level, lessons] of Object.entries(LEVEL_LESSONS)) {
+        if (lessons.includes(lastLesson) && !lessons.includes(Number(rawLastByLevel[level]))) {
+          lastByLevel[level] = lastLesson;
+        }
+      }
+
+      const rawMixed = parsed.mixed && typeof parsed.mixed === "object" ? parsed.mixed : {};
+      const mixed = {
+        N5: normalizeBest(rawMixed.N5 ?? (rawMixed.best !== undefined ? rawMixed : null)),
+        N4: normalizeBest(rawMixed.N4),
+      };
+
+      let level = typeof parsed.level === "string" && LEVEL_LESSONS[parsed.level] ? parsed.level : null;
+      if (!level) level = lastLessonRaw > 25 && LEVEL_LESSONS.N4.length ? "N4" : "N5";
+
       return {
         ...defaults,
         ...parsed,
         version: STORE_VERSION,
+        level,
+        lastLesson,
+        lastByLevel,
         lessons: parsed.lessons && typeof parsed.lessons === "object" ? { ...parsed.lessons } : {},
         settings: {
           ...defaults.settings,
           ...settings,
-          ...(legacy ? { romaji: true } : {}),
+          ...(legacyRomaji ? { romaji: true } : {}),
         },
         weak: parsed.weak && typeof parsed.weak === "object" ? { ...parsed.weak } : {},
-        mixed: { best: 0, runs: 0, ...mixed },
-        lastLesson: lessonNumbers.includes(lastLesson) ? lastLesson : defaults.lastLesson,
+        mixed,
       };
     } catch {
       return {
+        ...defaults,
+        version: STORE_VERSION,
         lessons: {},
         settings: { ...defaults.settings },
         lastLesson: defaults.lastLesson,
+        lastByLevel: { ...defaults.lastByLevel },
+        level: "N5",
         weak: {},
-        mixed: { best: 0, runs: 0 },
-        version: STORE_VERSION,
+        mixed: {
+          N5: { best: 0, runs: 0 },
+          N4: { best: 0, runs: 0 },
+        },
       };
     }
+  }
+
+  function lessonLevel(lessonNumber) {
+    for (const [level, lessons] of Object.entries(LEVEL_LESSONS)) {
+      if (lessons.includes(Number(lessonNumber))) return level;
+    }
+    return null;
+  }
+
+  function currentLevel() {
+    return LEVEL_LESSONS[store.level] ? store.level : "N5";
+  }
+
+  function levelLessons(level = currentLevel()) {
+    return LEVEL_LESSONS[level] ?? LEVEL_LESSONS.N5;
   }
 
   function saveStore() {
@@ -248,8 +318,26 @@
     return speak;
   }
 
-  function maybeSpeak(entry) {
-    if (store.settings.sound) speakEntry(entry);
+  let speakTimer = 0;
+
+  function scheduleSpeak(entry, delay = 0) {
+    clearTimeout(speakTimer);
+    if (!store.settings.sound) return;
+    if (delay > 0) {
+      speakTimer = window.setTimeout(() => speakEntry(entry), delay);
+    } else {
+      speakEntry(entry);
+    }
+  }
+
+  function playEffect(name, ...args) {
+    if (!store.settings.sound) return;
+    const sfx = window.nihongoSfx;
+    if (sfx && typeof sfx[name] === "function") {
+      try {
+        sfx[name](...args);
+      } catch {}
+    }
   }
 
   // ----------------------------------------------------------------- weakest
@@ -258,36 +346,82 @@
   }
 
   function weakCount() {
-    return Object.values(store.weak).filter((count) => Number(count) > 0).length;
+    const lessons = new Set(levelLessons());
+    return Object.entries(store.weak).filter(([key, count]) => {
+      if (!(Number(count) > 0)) return false;
+      const lesson = Number(key.slice(0, key.indexOf("|")));
+      return lessons.has(lesson);
+    }).length;
+  }
+
+  function entriesForLessons(lessons) {
+    return lessons.flatMap((n) => (vocab.lessons[n]?.entries ?? []).map((entry) => ({ ...entry, lesson: n })));
+  }
+
+  function levelEntries(level = currentLevel()) {
+    return entriesForLessons(levelLessons(level));
   }
 
   function allEntries() {
-    return lessonNumbers.flatMap((n) => vocab.lessons[n].entries.map((entry) => ({ ...entry, lesson: n })));
+    return entriesForLessons(lessonNumbers);
   }
 
   function weakEntries() {
-    return allEntries()
+    return levelEntries()
       .map((entry) => ({ entry, count: Number(store.weak[weakKey(entry)]) || 0 }))
       .filter((item) => item.count > 0)
       .sort((a, b) => b.count - a.count || a.entry.lesson - b.entry.lesson)
       .map((item) => item.entry);
   }
 
+  function syncModeCards() {
+    const active = state ? (state.mode === "retry" ? state.origin : state.mode) : null;
+    const tabs = [
+      [els.mixedStart, "mixed"],
+      [els.weakStart, "weak"],
+    ];
+    for (const [el, mode] of tabs) {
+      if (!el) continue;
+      const on = active === mode;
+      el.classList.toggle("is-active", on);
+      el.setAttribute("aria-pressed", String(on));
+    }
+  }
+
   function renderReviewButtons() {
     const count = weakCount();
     if (els.weakStart) {
-      els.weakStart.hidden = count === 0;
-      const label = `Review ${count} weak word${count === 1 ? "" : "s"}`;
+      els.weakStart.disabled = count === 0;
+      els.weakStart.classList.toggle("is-empty", count === 0);
+      const label =
+        count === 0
+          ? "No weak words to review yet"
+          : `Review ${count} weak word${count === 1 ? "" : "s"} in ${currentLevel()}`;
       els.weakStart.title = label;
       els.weakStart.setAttribute("aria-label", label);
     }
     if (els.weakCount) els.weakCount.textContent = String(count);
+    syncModeCards();
+  }
+
+  function renderLevelSwitch() {
+    const level = currentLevel();
+    for (const button of els.levelButtons) {
+      const active = button.dataset.level === level;
+      button.classList.toggle("is-active", active);
+      button.setAttribute("aria-pressed", String(active));
+    }
+    if (els.railRange) {
+      const list = levelLessons();
+      els.railRange.textContent = list.length ? `${list[0]}–${list[list.length - 1]}` : "";
+    }
   }
 
   // -------------------------------------------------------------- lesson rail
   function renderRail() {
+    renderLevelSwitch();
     els.rail.replaceChildren();
-    for (const n of lessonNumbers) {
+    for (const n of levelLessons()) {
       const button = document.createElement("button");
       button.type = "button";
       button.className = "chip";
@@ -318,6 +452,18 @@
     renderReviewButtons();
   }
 
+  function setLevel(level) {
+    if (!LEVEL_LESSONS[level] || level === currentLevel()) return;
+    store.level = level;
+    saveStore();
+    const lessons = levelLessons(level);
+    const target = lessons.includes(Number(store.lastByLevel?.[level]))
+      ? Number(store.lastByLevel[level])
+      : lessons[0];
+    if (target != null) startLesson(target);
+    else renderRail();
+  }
+
   // ------------------------------------------------------------------- state
   let state = null;
   let advanceTimer = 0;
@@ -325,14 +471,14 @@
   function badgeText(mode, lessonNumber) {
     if (mode === "lesson") return `Lesson ${lessonNumber}`;
     if (mode === "retry") return lessonNumber != null ? `Lesson ${lessonNumber} · retry` : "Retry";
-    if (mode === "mixed") return "Mixed review";
+    if (mode === "mixed") return "Mixed practice";
     return "Weak words";
   }
 
   function eyebrowText(mode, lessonNumber) {
     if (mode === "lesson") return `Lesson ${lessonNumber}`;
     if (mode === "retry") return lessonNumber != null ? `Retry · Lesson ${lessonNumber}` : "Retry";
-    if (mode === "mixed") return "Mixed review";
+    if (mode === "mixed") return "Mixed practice";
     return "Weak words";
   }
 
@@ -345,9 +491,14 @@
 
   function startSession(mode, lessonNumber, entries, origin = null) {
     clearTimeout(advanceTimer);
+    const sessionLevel =
+      mode === "mixed" || mode === "weak"
+        ? currentLevel()
+        : lessonLevel(lessonNumber) ?? currentLevel();
     state = {
       mode,
       origin: origin ?? mode,
+      level: sessionLevel,
       lesson: lessonNumber,
       entries,
       queue: shuffle(entries),
@@ -361,7 +512,9 @@
     };
 
     if ((mode === "lesson" || mode === "retry") && lessonNumber != null) {
+      store.level = sessionLevel;
       store.lastLesson = lessonNumber;
+      if (LEVEL_LESSONS[sessionLevel]) store.lastByLevel[sessionLevel] = lessonNumber;
       saveStore();
     }
 
@@ -399,7 +552,7 @@
   }
 
   function startMixed() {
-    const entries = shuffle(allEntries()).slice(0, 20);
+    const entries = shuffle(levelEntries()).slice(0, 20);
     if (!entries.length) return;
     startSession("mixed", null, entries);
   }
@@ -412,6 +565,7 @@
 
   function nextQuestion() {
     clearTimeout(advanceTimer);
+    clearTimeout(speakTimer);
     setFeedback("", "");
     els.mirror.textContent = "";
     els.answer.value = "";
@@ -421,10 +575,18 @@
     state.current = state.queue[0];
     state.phase = "ask";
     els.prompt.textContent = state.current.english;
+    els.prompt.classList.remove("prompt-in");
+    void els.prompt.offsetWidth;
+    els.prompt.classList.add("prompt-in");
     els.promptNote.hidden = !state.current.note;
     els.promptNote.textContent = state.current.note ? `（${state.current.note}）` : "";
     els.remaining.textContent = `${state.queue.length} left`;
+    els.score.classList.remove("pop");
     els.score.textContent = state.streak > 1 ? `${state.streak} in a row` : "";
+    if (state.streak > 1) {
+      void els.score.offsetWidth;
+      els.score.classList.add("pop");
+    }
     const percent = state.total ? (state.completed / state.total) * 100 : 0;
     setProgress(percent, `${state.queue.length} left`);
     els.answer.disabled = false;
@@ -488,7 +650,8 @@
       els.feedback.append(line);
       announce("Correct");
       recordCorrect(entry);
-      maybeSpeak(entry);
+      playEffect("correct", state.streak);
+      scheduleSpeak(entry, 240);
       setProgress(state.total ? (state.completed / state.total) * 100 : 0);
       advanceTimer = window.setTimeout(nextQuestion, ADVANCE_DELAY);
       return;
@@ -505,7 +668,8 @@
     hint.textContent = "Enter to continue";
     els.feedback.append(hint);
     announce(`Incorrect. The answer is ${entry.kana[0]}`);
-    maybeSpeak(entry);
+    playEffect("wrong");
+    scheduleSpeak(entry, 200);
 
     // Retry this word later in the run instead of dropping it.
     const failed = state.queue.shift();
@@ -527,7 +691,7 @@
     hint.textContent = "Enter to continue";
     els.feedback.append(hint);
     announce(`Skipped. The answer is ${entry.kana[0]}`);
-    maybeSpeak(entry);
+    scheduleSpeak(entry, 0);
     state.queue.push(state.queue.shift());
     els.answer.select();
     els.answer.focus();
@@ -579,6 +743,7 @@
     const mode = state.mode;
     const origin = state.origin ?? mode;
     const lessonNumber = state.lesson;
+    const sessionLevel = state.level ?? currentLevel();
 
     if (mode === "lesson" && lessonNumber != null) {
       const saved = store.lessons[lessonNumber] ?? { best: 0, runs: 0 };
@@ -588,10 +753,13 @@
       };
       saveStore();
     } else if (mode === "mixed") {
-      const saved = store.mixed ?? { best: 0, runs: 0 };
+      const saved = store.mixed?.[sessionLevel] ?? { best: 0, runs: 0 };
       store.mixed = {
-        best: Math.max(saved.best ?? 0, accuracy),
-        runs: (saved.runs ?? 0) + 1,
+        ...store.mixed,
+        [sessionLevel]: {
+          best: Math.max(saved.best ?? 0, accuracy),
+          runs: (saved.runs ?? 0) + 1,
+        },
       };
       saveStore();
     }
@@ -622,7 +790,7 @@
       const best = store.lessons[lessonNumber]?.best ?? 0;
       rows.push(["Best", `${Math.round(best * 100)}%`]);
     } else if (mode === "mixed" || (mode === "retry" && origin === "mixed")) {
-      rows.push(["Best", `${Math.round((store.mixed?.best ?? 0) * 100)}%`]);
+      rows.push(["Best", `${Math.round((store.mixed?.[sessionLevel]?.best ?? 0) * 100)}%`]);
     } else {
       rows.push(["Weak left", String(weakCount())]);
     }
@@ -679,7 +847,7 @@
       const mixedButton = document.createElement("button");
       mixedButton.type = "button";
       mixedButton.className = "secondary";
-      mixedButton.textContent = "Mixed review";
+      mixedButton.textContent = "Mixed practice";
       mixedButton.addEventListener("click", () => startMixed());
       actions.append(mixedButton);
     } else if (mode === "mixed" && weakCount() > 0) {
@@ -703,6 +871,7 @@
       els.results.focus({ preventScroll: true });
     } catch {}
     announce(`${eyebrow} complete. Accuracy ${Math.round(accuracy * 100)} percent.`);
+    playEffect("finish", accuracy);
     if (typeof window.nihongoCelebrate === "function") {
       try {
         window.nihongoCelebrate(accuracy);
@@ -776,6 +945,10 @@
     els.weakStart.addEventListener("click", () => startWeak());
   }
 
+  for (const button of els.levelButtons) {
+    button.addEventListener("click", () => setLevel(button.dataset.level));
+  }
+
   document.addEventListener("keydown", (event) => {
     if (event.key === "Enter" || event.key === "Escape") return;
     if (document.activeElement === els.answer) return;
@@ -825,9 +998,15 @@
   renderReviewButtons();
 
   if (!startFromHash()) {
-    const initial = lessonNumbers.includes(Number(store.lastLesson))
-      ? Number(store.lastLesson)
-      : lessonNumbers[0];
+    const level = currentLevel();
+    const lessons = levelLessons(level);
+    const savedForLevel = Number(store.lastByLevel?.[level]);
+    const savedLast = Number(store.lastLesson);
+    const initial = lessons.includes(savedForLevel)
+      ? savedForLevel
+      : lessons.includes(savedLast)
+        ? savedLast
+        : lessons[0];
     startLesson(initial);
   }
 })();
