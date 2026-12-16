@@ -1,0 +1,31 @@
+{
+  "name": "Minna no Nihongo I — Vocab Drill",
+  "short_name": "ことば",
+  "description": "Type the Japanese reading for each English word, lesson by lesson, from Minna no Nihongo I.",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f2ebde",
+  "theme_color": "#b5412a",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

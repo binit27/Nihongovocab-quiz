@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Minna no Nihongo vocab drill">
+  <defs>
+    <radialGradient id="paper" cx="28%" cy="20%" r="95%">
+      <stop offset="0" stop-color="#fcf8ef"/>
+      <stop offset=".55" stop-color="#f3ecdd"/>
+      <stop offset="1" stop-color="#e7dcc8"/>
+    </radialGradient>
+    <linearGradient id="seal" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#c64b2f"/>
+      <stop offset=".52" stop-color="#b23e26"/>
+      <stop offset="1" stop-color="#96301c"/>
+    </linearGradient>
+    <filter id="soft" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="13"/>
+    </filter></defs>
+  <rect width="512" height="512" fill="url(#paper)"/>
+  <circle cx="120" cy="80" r="230" fill="#fffaf0" opacity=".55"/>
+  <rect x="130" y="140" width="270" height="270" rx="38" fill="#3a2314" opacity=".3" filter="url(#soft)"/>
+  <rect x="122" y="122" width="268" height="268" rx="38" fill="url(#seal)"/>
+  <rect x="140" y="140" width="232" height="232" rx="23" fill="none" stroke="#fdf6e9" stroke-width="5.5" opacity=".52"/>
+  <g transform="translate(166.94 322.70) scale(0.176 -0.176)" fill="#fdf6e9"><path d="M270 538C300 538 333 540 365 543C359 506 353 467 349 429C203 356 92 231 92 101C92 37 128 4 181 4C246 4 324 35 396 93C411 73 431 61 454 61C488 61 511 77 511 114C511 140 502 162 491 186C562 266 626 364 654 447C737 426 787 360 787 271C787 146 693 14 422 -44L425 -62C721 -63 920 21 920 237C920 362 820 471 664 491C664 503 660 514 651 523C631 543 601 554 561 559L553 549C576 532 587 514 588 493C541 491 494 483 449 469C453 498 459 528 465 558C568 576 659 600 709 619C738 630 755 647 755 675C755 711 722 729 659 729C649 729 588 691 490 664L492 673C501 711 531 728 531 757C531 787 450 820 391 820C367 820 332 802 310 787L311 777C331 772 353 766 367 760C384 753 388 747 388 728C388 707 385 677 380 643C352 639 322 637 292 637C233 637 191 656 142 684L133 677C146 596 179 538 270 538ZM580 454C560 399 508 324 455 267C446 294 440 326 440 365C440 382 441 400 443 418C494 441 538 452 580 454ZM357 182C308 149 255 124 218 124C204 124 198 131 198 146C198 206 253 299 343 363L342 325C342 275 347 225 357 182Z"/></g>
+</svg>

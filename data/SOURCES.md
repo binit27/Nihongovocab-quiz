@@ -35,6 +35,16 @@ katakana words. MinnaNoDS carries the same 3A Corporation restriction.
 5.3.1 by WaniKani, MIT licensed, vendored so the page has no third-party
 requests at load time (sha256 `eBl5MclycT+bEiCc+mq5TqLiDQBwbvMyf3739kt0v2M=`).
 
+## Pronunciation audio
+
+`audio/` holds 817 MP3 clips, one per unique primary kana reading, generated
+offline with [eSpeak NG](https://github.com/espeak-ng/espeak-ng) (`-v ja`) and
+encoded with ffmpeg. `tools/build-audio.mjs` produces them and writes
+`data/audio-map.js`. The app prefers a browser Japanese speech voice and falls
+back to these clips, so pronunciation works even on browsers with no TTS
+voices installed. Clips are not precached; they load on first play and the
+service worker caches them afterwards.
+
 ## Data invariants enforced by `tools/validate-vocab.mjs`
 
 - every lesson 1–25 is present and non-empty

@@ -60,10 +60,19 @@ for (let n = 1; n <= expected; n++) {
     if (entry.note !== undefined && typeof entry.note !== "string") errors.push(`${at}: note must be a string`);
 
     const kanaKey = entry.kana[0];
-    if (seenKana.has(kanaKey)) warnings.push(`lesson ${n}: "${kanaKey}" is defined twice (also ${seenEnglish.get(seenKana.get(kanaKey))})`);
-    else seenKana.set(kanaKey, entry.english);
-
     const englishKey = (entry.english ?? "").toLowerCase();
+    const englishNorm = englishKey.trim();
+    if (seenKana.has(kanaKey)) {
+      const meanings = seenKana.get(kanaKey);
+      if (meanings.has(englishNorm)) {
+        warnings.push(`lesson ${n}: "${kanaKey}" with meaning "${entry.english}" is defined twice`);
+      } else {
+        meanings.add(englishNorm);
+      }
+    } else {
+      seenKana.set(kanaKey, new Set([englishNorm]));
+    }
+
     if (seenEnglish.has(englishKey)) warnings.push(`lesson ${n}: english "${entry.english}" repeats`);
     else seenEnglish.set(englishKey, kanaKey);
   });
